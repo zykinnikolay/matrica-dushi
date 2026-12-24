@@ -520,7 +520,7 @@ function getShareData(src){
       const num=$("lp").textContent;
       const arch={1:"Лидер",2:"Дипломат",3:"Творец",4:"Строитель",5:"Искатель",6:"Хранитель",7:"Мудрец",8:"Маг",9:"Наставник"};
       const sub=arch[num]||"Твой код";
-      return {num,label:"Число Жизненного Пути",sub:title:"✨ Моё Число Жизненного Пути: "+num+" ("+sub+"). Узнай свой код!",text:"✨ Моё Число Жизненного Пути: "+num+" — "+sub+". Узнай свой код в Матрице Души!"};
+      return {num:num,label:"Число Жизненного Пути",sub:sub,title:"✨ Моё Число Жизненного Пути: "+num+" ("+sub+"). Узнай свой код!",text:"✨ Моё Число Жизненного Пути: "+num+" — "+sub+". Узнай свой код в Матрице Души!"};
     }
     case 'psychomatrix': {
       return {num:"9 ячеек",label:"Психоматрица",sub:"Твой код личности",title:"🔮 Моя психоматрица рассчитана. Узнай свою в Матрице Души!",text:"🔮 Моя психоматрица рассчитана. Узнай свою в Матрице Души!"};
@@ -531,7 +531,7 @@ function getShareData(src){
     }
     case 'karma': {
       const num=$("karma").textContent;
-      return {num,label:"Кармический урок",sub:"Что душа пришла исправить",title:"⚖️ Мой кармический урок: "+num+". А какой у тебя?",text:"⚖️ Мой кармический урок: "+num+". А какой у тебя? Узнай в Матрице Души!"};
+      return {num:num,label:"Кармический урок",sub:"Что душа пришла исправить",title:"⚖️ Мой кармический урок: "+num+". А какой у тебя?",text:"⚖️ Мой кармический урок: "+num+". А какой у тебя? Узнай в Матрице Души!"};
     }
     case 'personal': {
       const d=$("pday").textContent,m=$("pmonth").textContent;
@@ -547,15 +547,15 @@ function getShareData(src){
     }
     case 'name': {
       const num=$("nameNum").textContent;
-      return {num,label:"Число имени",sub:$("nameIn").value||"Имя",title:"✨ Число моего имени: "+num,text:"✨ Число моего имени: "+num+". Узнай своё в Матрице Души!"};
+      return {num:num,label:"Число имени",sub:$("nameIn").value||"Имя",title:"✨ Число моего имени: "+num,text:"✨ Число моего имени: "+num+". Узнай своё в Матрице Души!"};
     }
     case 'number': {
       const num=$("numNum").textContent;
-      return {num,label:"Код номера",sub:$("numIn").value||"Номер",title:"🔢 Код моего номера: "+num,text:"🔢 Код моего номера: "+num+". Узнай свой в Матрице Души!"};
+      return {num:num,label:"Код номера",sub:$("numIn").value||"Номер",title:"🔢 Код моего номера: "+num,text:"🔢 Код моего номера: "+num+". Узнай свой в Матрице Души!"};
     }
     case 'year': {
       const num=$("yearNum").textContent;
-      return {num,label:"Личный год",sub:"Тема года",title:"🗓 Мой личный год: "+num,text:"🗓 Мой личный год: "+num+". Узнай свой в Матрице Души!"};
+      return {num:num,label:"Личный год",sub:"Тема года",title:"🗓 Мой личный год: "+num,text:"🗓 Мой личный год: "+num+". Узнай свой в Матрице Души!"};
     }
     default: return {num:"?",label:"Матрица Души",sub:"Узнай свой код",title:"✨ Моя Матрица Души",text:"✨ Моя Матрица Души. Узнай свой код!"};
   }
