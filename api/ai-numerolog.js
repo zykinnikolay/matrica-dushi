@@ -14,7 +14,8 @@ const TOPICS={
   psychomatrix_cell:d=>'Ячейка '+num(d.numbersSummary.cell)+' психоматрицы, количество '+num(d.numbersSummary.count)+'.',
   compat:d=>'Совместимость ЧЖП '+num(d.numbersSummary.a)+' и '+num(d.numbersSummary.b)+', '+num(d.numbersSummary.pct)+'%. Любовь, деньги, быт.',
   name:d=>'Число имени '+num(d.numbersSummary.n)+' для "'+d.name+'".',
-  number:d=>'Вибрация номера '+num(d.numbersSummary.num)+', число '+num(d.numbersSummary.n)+'.'
+  number:d=>'Вибрация номера '+num(d.numbersSummary.num)+', число '+num(d.numbersSummary.n)+'.',
+  day_color:d=>'Цвет карты дня в нумерологии: '+d.numbersSummary.color+' (карта #'+num(d.numbersSummary.code)+'). Что означает этот цвет? Энергия дня, настроение, совет. 150-250 слов.'
 };
 const LP={
   1:['Лидер','Ты создан начинать новое и вести за собой. Сила — независимость, тень — эгоизм. Деньги приходят, когда ты первый.'],
@@ -36,6 +37,7 @@ function fallback(t,d){const s=d.numbersSummary||{};
   if(t==='personal_day'){const p=num(s.pd);return'Энергия дня '+p+'. '+(LP[p]?LP[p][1]:'');}
   if(t==='finance'){const f=arr(s.finance).join('-');return'Финансовый код '+f+'. Сила потока — в регулярности и умении делегировать. Усиль блок '+num(s.fb)+'.';}
   if(t==='compat'){const pc=num(s.pct);return'Ваш союз — '+pc+'%. '+(pc>=85?'Глубокая связь без слов.':pc>=68?'Сильное притяжение, понимание строится вместе.':'Кармическая встреча: непросто, но растит обоих.');}
+  if(t==='day_color')return'Цвет '+num(s.color)+' несёт энергию действия и силы. Сегодня удачны смелые шаги.';
   return'Раздел обновляется. Попробуй ещё раз ✨';}
 async function callYandex(prompt,maxTokens){
   const apiKey=process.env.YANDEX_GPT_KEY;
