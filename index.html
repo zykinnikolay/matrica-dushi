@@ -309,7 +309,7 @@ body{padding:calc(env(safe-area-inset-top) + 46px) 14px calc(env(safe-area-inset
         <input class="inp" id="nameIn" placeholder="Введи имя, например Вероника">
         <button class="btn" id="nameGo">Рассчитать</button>
         <div class="res" id="nameNum">–</div>
-        <div id="nameAi" class="ai-block hide"></div>
+        <div id="nameAi" class="ai-block"><div class="loading"><div class="spin"></div>AI читает вибрацию имени...</div></div>
         <div class="share">
           <button class="s3" data-share="native" data-src="name">📤 Поделиться</button>
         </div>
@@ -320,7 +320,7 @@ body{padding:calc(env(safe-area-inset-top) + 46px) 14px calc(env(safe-area-inset
         <input class="inp" id="numIn" inputmode="numeric" placeholder="Например 9161234567">
         <button class="btn" id="numGo">Рассчитать</button>
         <div class="res" id="numNum">–</div>
-        <div id="numAi" class="ai-block hide"></div>
+        <div id="numAi" class="ai-block"><div class="loading"><div class="spin"></div>AI анализирует номер...</div></div>
         <div class="share">
           <button class="s3" data-share="native" data-src="number">📤 Поделиться</button>
         </div>
@@ -329,7 +329,7 @@ body{padding:calc(env(safe-area-inset-top) + 46px) 14px calc(env(safe-area-inset
         <div class="tt">🗓 Личный год</div>
         <div class="st">Тема текущего года</div>
         <div class="res" id="yearNum">–</div>
-        <div id="yearAi" class="ai-block hide"></div>
+        <div id="yearAi" class="ai-block"><div class="loading"><div class="spin"></div>AI рассказывает о личном годе...</div></div>
         <div class="share">
           <button class="s3" data-share="native" data-src="year">📤 Поделиться</button>
         </div>
@@ -477,8 +477,11 @@ async function renderDay(){
   const c=JSON.parse(card);$("dCode").textContent=c.code;$("dCol").textContent="🎨 Цвет: "+c.color;$("dMsg").textContent=c.msg;
   const colorPayload={topic:"day_color",birthDate:birth,numbersSummary:{color:c.color,code:c.code},isPremium:isVip};
   const colorReply=await aiAsk(colorPayload);renderAiBlock($("colorAi"),colorReply,()=>renderDay());
-  const seed=hash(birth+key);const e=55+seed%45,mo=45+(seed>>3)%55,l=50+(seed>>6)%50;
-  barValues={e,mo,l};
+  const seed=hash(birth+key);
+  const e=40+(seed%60);
+  const mo=30+((seed%70));
+  const l=25+((seed%75));
+  barValues={e:Math.min(100,Math.max(5,e)),mo:Math.min(100,Math.max(5,mo)),l:Math.min(100,Math.max(5,l))};
   animateBars();
 }
 function animateBars(){
@@ -507,8 +510,8 @@ function calcCompat(){
   $("compatRes").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
-function calcName(){const s=$("nameIn").value.toLowerCase().trim();if(!s){toast("Введи имя");return;}let sum=0;for(const ch of s)if(NAMEL[ch])sum+=NAMEL[ch];const n=reduce(sum);$("nameNum").textContent=n;$("nameAi").classList.remove("hide");$("nameAi").innerHTML='<div class="loading"><div class="spin"></div>AI читает вибрацию имени...</div>';const payload={topic:"name",birthDate:birth,name:s,numbersSummary:{n},isPremium:isVip};aiAsk(payload).then(r=>renderAiBlock($("nameAi"),r,()=>calcName()));}
-function calcNum(){const s=$("numIn").value.replace(/\D/g,"");if(!s){toast("Введи цифры");return;}const n=reduce(sumDigits(s));$("numNum").textContent=n;$("numAi").classList.remove("hide");$("numAi").innerHTML='<div class="loading"><div class="spin"></div>AI анализирует номер...</div>';const payload={topic:"number",birthDate:birth,numbersSummary:{n,num:s},isPremium:isVip};aiAsk(payload).then(r=>renderAiBlock($("numAi"),r,()=>calcNum()));}
+function calcName(){const s=$("nameIn").value.toLowerCase().trim();if(!s){toast("Введи имя");return;}let sum=0;for(const ch of s)if(NAMEL[ch])sum+=NAMEL[ch];const n=reduce(sum);$("nameNum").textContent=n;aiAsk({topic:"name",birthDate:birth,name:s,numbersSummary:{n},isPremium:isVip}).then(r=>renderAiBlock($("nameAi"),r,()=>calcName()));}
+function calcNum(){const s=$("numIn").value.replace(/\D/g,"");if(!s){toast("Введи цифры");return;}const n=reduce(sumDigits(s));$("numNum").textContent=n;aiAsk({topic:"number",birthDate:birth,numbersSummary:{n,num:s},isPremium:isVip}).then(r=>renderAiBlock($("numAi"),r,()=>calcNum()));}
 
 const ORACLE=[["Да","Вибрация дня поддерживает вопрос. Действуй."],["Да, безусловно","Энергия на твоей стороне. Это твой момент."],["Скорее да","Звёзды склоняются к «да», но проверь детали."],["Нет","Сейчас не время. Готовится лучший момент."],["Скорее нет","День не поддерживает это направление. Подожди."],["Не сейчас","Ответ придёт, когда ты будешь готов его услышать."],["Зависит от тебя","Вселенная даёт свободу выбора. Слушай сердце."],["Знак придёт","Смотри на случайности ближайших суток — это ответ."]];
 function askOracle(){const q=$("oq").value.trim();if(!q){toast("Сначала задай вопрос");return;}const ball=$("oracle");ball.classList.add("shake");vibrate(20);setTimeout(()=>{ball.classList.remove("shake");const idx=hash(q.toLowerCase()+new Date().toDateString())%ORACLE.length;$("oans").innerHTML=ORACLE[idx][0]+"<small>"+ORACLE[idx][1]+"</small>";},600);}
@@ -530,21 +533,58 @@ function getShareText(src){
   }
 }
 
+function drawShareCard(src){
+  const cv=document.createElement("canvas");cv.width=1080;cv.height=1920;const x=cv.getContext("2d");
+  const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,"#070412");g.addColorStop(.5,"#150B30");g.addColorStop(1,"#070412");
+  x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  for(let i=0;i<140;i++){x.fillStyle="rgba(255,255,255,"+(Math.random()*.5+.1)+")";x.beginPath();x.arc(Math.random()*1080,Math.random()*1920,Math.random()*2.4,0,7);x.fill();}
+  x.strokeStyle="#F5C563";x.lineWidth=8;x.strokeRect(44,44,992,1832);
+  x.textAlign="center";x.fillStyle="#F5C563";x.font="bold 76px sans-serif";x.fillText("✦ МАТРИЦА ДУШИ ✦",540,210);
+  x.fillStyle="#F2E9FF";x.font="46px sans-serif";x.fillText($("nm").textContent,540,320);
+  let num,label,title;
+  if(src==="compat"){num=$("cpct").textContent;label="Совместимость";title=$("cstat").textContent;}
+  else if(src==="day"){num=$("pday").textContent;label="Личный день";title="Энергия дня";}
+  else if(src==="psychomatrix"){num="9 ячеек";label="Психоматрица";title="Твой код личности";}
+  else if(src==="finance"){num=[...$("fin").children].map(x=>x.textContent).join('-');label="Финансовый код";title="Денежный поток";}
+  else if(src==="karma"){num=$("karma").textContent;label="Кармический урок";title="Что душа пришла исправить";}
+  else if(src==="personal"){num=$("pday").textContent;label="Личный день";title="Энергия сегодня";}
+  else if(src==="name"){num=$("nameNum").textContent;label="Число имени";title="Вибрация имени";}
+  else if(src==="number"){num=$("numNum").textContent;label="Код номера";title="Вибрация цифр";}
+  else if(src==="year"){num=$("yearNum").textContent;label="Личный год";title="Тема года";}
+  else{num=$("lp").textContent;label="Число Жизненного Пути";title="Твой код";}
+  x.fillStyle="#F5C563";x.font="bold 240px sans-serif";x.fillText(num,540,760);
+  x.fillStyle="#B7A6D6";x.font="42px sans-serif";x.fillText(label,540,860);
+  x.fillStyle="#F2E9FF";x.font="bold 52px sans-serif";wrap(x,title,540,1010,900,64);
+  x.fillStyle="#B7A6D6";x.font="38px sans-serif";wrap(x,"Узнай свой код в мини-приложении ВК",540,1660,900,52);
+  x.fillStyle="#F5C563";x.font="bold 40px sans-serif";x.fillText("vk.com/app54977383",540,1800);
+  return cv;
+}
+function wrap(x,text,cx,cy,max,lh){const w=text.split(" ");let line="",y=cy;for(const word of w){const t=line+word+" ";if(x.measureText(t).width>max&&line){x.fillText(line.trim(),cx,y);line=word+" ";y+=lh;}else line=t;}x.fillText(line.trim(),cx,y);}
+
 async function shareNative(src){
   const text=getShareText(src);
-  const shareData={title:'Матрица Души',text:text,url:APP_URL};
-  if(navigator.share){
-    try{await navigator.share(shareData);return;}catch(e){}
-  }
+  const cv=drawShareCard(src);
   try{
-    await navigator.clipboard.writeText(text+' '+APP_URL);
-    toast('Скопировано — отправь куда хочешь');
-  }catch(e){toast(text);}
+    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+    const file=new File([blob],"matrica-dushi.png",{type:"image/png"});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:"Матрица Души",text:text});
+      return;
+    }
+  }catch(e){}
+  if(navigator.share){
+    try{await navigator.share({title:"Матрица Души",text:text,url:APP_URL});return;}catch(e){}
+  }
+  try{await navigator.clipboard.writeText(text+' '+APP_URL);toast('Скопировано — отправь куда хочешь');}catch(e){toast(text);}
 }
 
-function drawStory(src){const cv=document.createElement("canvas");cv.width=1080;cv.height=1920;const x=cv.getContext("2d");const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,"#070412");g.addColorStop(.5,"#150B30");g.addColorStop(1,"#070412");x.fillStyle=g;x.fillRect(0,0,1080,1920);for(let i=0;i<140;i++){x.fillStyle="rgba(255,255,255,"+(Math.random()*.5+.1)+")";x.beginPath();x.arc(Math.random()*1080,Math.random()*1920,Math.random()*2.4,0,7);x.fill();}x.strokeStyle="#F5C563";x.lineWidth=8;x.strokeRect(44,44,992,1832);x.textAlign="center";x.fillStyle="#F5C563";x.font="bold 76px sans-serif";x.fillText("✦ МАТРИЦА ДУШИ ✦",540,210);x.fillStyle="#F2E9FF";x.font="46px sans-serif";x.fillText($("nm").textContent,540,320);let num,label,title;if(src==="compat"){num=$("cpct").textContent;label="Совместимость";title=$("cstat").textContent;}else if(src==="day"){num=$("pday").textContent;label="Личный день";title="Энергия дня";}else{num=$("lp").textContent;label="Число Жизненного Пути";title="Твой код";}x.fillStyle="#F5C563";x.font="bold 240px sans-serif";x.fillText(num,540,760);x.fillStyle="#B7A6D6";x.font="42px sans-serif";x.fillText(label,540,860);x.fillStyle="#F2E9FF";x.font="bold 52px sans-serif";wrap(x,title,540,1010,900,64);x.fillStyle="#B7A6D6";x.font="38px sans-serif";wrap(x,"Узнай свой код в мини-приложении ВК",540,1660,900,52);x.fillStyle="#F5C563";x.font="bold 40px sans-serif";x.fillText("vk.com/app54977383",540,1800);return cv;}
-function wrap(x,text,cx,cy,max,lh){const w=text.split(" ");let line="",y=cy;for(const word of w){const t=line+word+" ";if(x.measureText(t).width>max&&line){x.fillText(line.trim(),cx,y);line=word+" ";y+=lh;}else line=t;}x.fillText(line.trim(),cx,y);}
-async function shareStory(src){const cv=drawStory(src);const dataUrl=cv.toDataURL("image/png");try{await vkBridge.send("VKWebAppShowStoryBox",{background_type:"image",blob:dataUrl,attachment:{text:"open",type:"url",url:APP_URL}});toast("История открыта в ВК ✨");return;}catch(e){}try{const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const file=new File([blob],"matrica-dushi.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Матрица Души"});return;}}catch(e){}const a=document.createElement("a");a.download="matrica-dushi.png";a.href=dataUrl;a.click();toast("Картинка сохранена — выложи в Историю ВК");}
+async function shareStory(src){
+  const cv=drawShareCard(src);
+  const dataUrl=cv.toDataURL("image/png");
+  try{await vkBridge.send("VKWebAppShowStoryBox",{background_type:"image",blob:dataUrl,attachment:{text:"open",type:"url",url:APP_URL}});toast("История открыта в ВК ✨");return;}catch(e){}
+  try{const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const file=new File([blob],"matrica-dushi.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Матрица Души"});return;}}catch(e){}
+  const a=document.createElement("a");a.download="matrica-dushi.png";a.href=dataUrl;a.click();toast("Картинка сохранена — выложи в Историю ВК");
+}
 
 let compatSynced=false;
 function showTab(t){document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));document.querySelectorAll(".tab").forEach(s=>s.classList.remove("on"));$("tab-"+t).classList.add("on");if(t==='compat'&&!compatSynced){compatSynced=true;setTimeout(()=>wPart.recenter(),30);}if(t==='day'){animateBars();}window.scrollTo({top:0,behavior:"smooth"});}
